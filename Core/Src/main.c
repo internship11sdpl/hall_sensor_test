@@ -18,7 +18,6 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include <stdio.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -101,6 +100,8 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
+
+
   /* USER CODE END 2 */
 
   /* Initialize leds */
@@ -126,33 +127,22 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-      static GPIO_PinState previous_state = GPIO_PIN_SET;
+      GPIO_PinState hall2_state;
 
-      GPIO_PinState hall_state;
+      hall2_state = HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_14);
 
-      hall_state = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0);
-
-      // Magnet detected
-      if((hall_state == GPIO_PIN_RESET) &&
-         (previous_state == GPIO_PIN_SET))
+      // Most Hall sensors are active LOW:
+      // Magnet detected = GPIO_PIN_RESET
+      if (hall2_state == GPIO_PIN_RESET)
       {
-          printf("Magnet Detected\r\n");
+          BSP_LED_Toggle(LED_GREEN);
 
-          HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
       }
-
-      // Magnet removed
-      if((hall_state == GPIO_PIN_SET) &&
-         (previous_state == GPIO_PIN_RESET))
+      else
       {
-          printf("Magnet Removed\r\n");
+          BSP_LED_Off(LED_GREEN);
 
-          HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
       }
-
-      previous_state = hall_state;
-
-      HAL_Delay(50);
   }
   /* USER CODE END 3 */
 }
@@ -231,9 +221,14 @@ static void MX_GPIO_Init(void)
   /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOE_CLK_ENABLE();
+  __HAL_RCC_GPIOG_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOG, GPIO_PIN_14, GPIO_PIN_RESET);
 
   /*Configure GPIO pin : PA0 */
   GPIO_InitStruct.Pin = GPIO_PIN_0;
@@ -248,6 +243,17 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
+  /*Configure GPIO pin : PE13 */
+  GPIO_InitStruct.Pin = GPIO_PIN_13;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : PG14 - Hall Sensor 2 Input */
+  GPIO_InitStruct.Pin = GPIO_PIN_14;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOG, &GPIO_InitStruct);
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
   /* USER CODE END MX_GPIO_Init_2 */
